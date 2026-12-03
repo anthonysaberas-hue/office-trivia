@@ -246,8 +246,10 @@
 
       case 'ADJUST': {
         const team = s.teams[action.team];
-        if (!team || s.phase === 'over' || s.phase === 'tiebreak') return state;
-        team.score = Math.max(0, team.score + action.delta);
+        if (!team || s.phase === 'over') return state;
+        const score = Math.max(0, team.score + action.delta);
+        if (score === team.score) return state;
+        team.score = score;
         return s;
       }
 

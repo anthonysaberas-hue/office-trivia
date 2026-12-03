@@ -214,7 +214,20 @@ test('awards nobody qualifies for are left out', () => {
 test('score adjustment never goes below 0', () => {
   const s = play(newGame(), { type: 'ADJUST', team: 1, delta: 1 }, { type: 'ADJUST', team: 1, delta: -1 });
   assert.equal(s.teams[1].score, 0);
-  assert.equal(G.reduce(s, { type: 'ADJUST', team: 1, delta: -1 }, env()).teams[1].score, 0);
+  const same = G.reduce(s, { type: 'ADJUST', team: 1, delta: -1 }, env());
+  assert.equal(same, s, 'a -1 at 0 changes nothing, so it is ignored (no empty Undo step)');
+});
+
+test('scores can still be corrected during a tiebreaker, but not after the winner is shown', () => {
+  let s = newGame(['Red', 'Blue']);
+  s = bankTurn(s, '0-Medium');
+  s = play(s, 'LAST_ROUND');
+  s = bankTurn(s, '1-Medium');
+  assert.equal(s.phase, 'tiebreak');
+  s = play(s, { type: 'ADJUST', team: 0, delta: 1 });
+  assert.equal(s.teams[0].score, 3);
+  s = play(s, { type: 'TB_WIN', team: 0 });
+  assert.equal(G.reduce(s, { type: 'ADJUST', team: 1, delta: 1 }, env()), s);
 });
 
 test('the question timer runs 30 s and can pause, resume and restart', () => {
