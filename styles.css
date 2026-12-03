@@ -42,7 +42,7 @@ button:disabled { cursor: default; opacity: .4; }
 .tile:not(:disabled):hover { filter: brightness(1.15); }
 .q-head { font-size: 2cqw; color: var(--muted); text-transform: uppercase; letter-spacing: .15cqw; }
 .q-head strong { color: var(--gold); }
-.q-text { max-width: 85cqw; font-size: 3.6cqw; font-weight: 700; line-height: 1.2; }
+.q-text { max-width: 85cqw; font-size: max(48px, 3.6cqw); font-weight: 700; line-height: 1.2; }
 .answer { font-size: 3cqw; font-weight: 800; color: var(--good); background: rgba(47, 184, 116, .12); padding: .8cqw 2cqw; border-radius: .8cqw; }
 .banner { font-size: 2.6cqw; font-weight: 800; padding: .8cqw 2.4cqw; border-radius: 1cqw; background: var(--surface-2); }
 .banner.good { background: var(--good); color: #111; }
