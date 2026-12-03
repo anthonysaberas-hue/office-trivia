@@ -86,7 +86,10 @@
       `<li style="--team:${t.color}"><span>${k + 1}. ${esc(t.name)}</span><strong>${t.score}</strong></li>`).join('');
     const awards = G.awards(state).map((a) =>
       `<div class="award"><div class="award-title">${esc(a.title)}</div>${teamTag(state, a.team)}<div class="award-detail">${esc(a.detail)}</div></div>`).join('');
-    return `<div class="winner" style="--team:${w.color}">🏆 ${esc(w.name)} wins!</div><ol class="ranking">${rows}</ol><div class="awards">${awards}</div>`;
+    const tb = state.tiebreak;
+    const tbAnswer = tb && tb.qid && state.revealed && state.questions[tb.qid]
+      ? `<div class="answer">Tiebreaker answer: ${esc(state.questions[tb.qid].answer)}</div>` : '';
+    return `<div class="winner" style="--team:${w.color}">🏆 ${esc(w.name)} wins!</div>${tbAnswer}<ol class="ranking">${rows}</ol><div class="awards">${awards}</div>`;
   }
 
   function tiebreak(state) {
