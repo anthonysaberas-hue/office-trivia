@@ -11,13 +11,13 @@
 
   function teamTag(state, i) {
     const t = state.teams[i];
-    return `<span class="team-tag" style="--team:${t.color}">${esc(t.name)}</span>`;
+    return `<span class="team-tag" style="--team:${esc(t.color)}">${esc(t.name)}</span>`;
   }
 
   function scoreboard(state) {
     const playing = !['over', 'tiebreak', 'rules'].includes(state.phase);
     const scores = state.teams.map((t, i) =>
-      `<div class="score ${playing && i === state.active ? 'active' : ''}" style="--team:${t.color}">` +
+      `<div class="score ${playing && i === state.active ? 'active' : ''}" style="--team:${esc(t.color)}">` +
       `<span class="score-name">${esc(t.name)}</span><span class="score-pts">${t.score}</span></div>`).join('');
     const pot = playing
       ? `<div class="pot"><span>Pot</span><strong>${state.pot}</strong>${state.lastRound ? '<span class="last">Last round</span>' : ''}</div>`
@@ -48,7 +48,7 @@
       : '';
     const who = state.teams[state.active];
     const streak = state.correctThisTurn ? ` · question ${state.correctThisTurn + 1} of ${G.TURN_CAP}` : '';
-    return `<div class="turn" style="--team:${who.color}">${esc(who.name)}: pick a tile${streak}</div>` +
+    return `<div class="turn" style="--team:${esc(who.color)}">${esc(who.name)}: pick a tile${streak}</div>` +
       `<div class="grid">${cards}</div>${surprise}`;
   }
 
@@ -83,13 +83,13 @@
     const ranking = state.teams.map((t, i) => ({ t, i }))
       .sort((a, b) => b.t.score - a.t.score || (b.i === state.winner) - (a.i === state.winner));
     const rows = ranking.map(({ t }, k) =>
-      `<li style="--team:${t.color}"><span>${k + 1}. ${esc(t.name)}</span><strong>${t.score}</strong></li>`).join('');
+      `<li style="--team:${esc(t.color)}"><span>${k + 1}. ${esc(t.name)}</span><strong>${t.score}</strong></li>`).join('');
     const awards = G.awards(state).map((a) =>
       `<div class="award"><div class="award-title">${esc(a.title)}</div>${teamTag(state, a.team)}<div class="award-detail">${esc(a.detail)}</div></div>`).join('');
     const tb = state.tiebreak;
     const tbAnswer = tb && tb.qid && state.revealed && state.questions[tb.qid]
       ? `<div class="answer">Tiebreaker answer: ${esc(state.questions[tb.qid].answer)}</div>` : '';
-    return `<div class="winner" style="--team:${w.color}">🏆 ${esc(w.name)} wins!</div>${tbAnswer}<ol class="ranking">${rows}</ol><div class="awards">${awards}</div>`;
+    return `<div class="winner" style="--team:${esc(w.color)}">🏆 ${esc(w.name)} wins!</div>${tbAnswer}<ol class="ranking">${rows}</ol><div class="awards">${awards}</div>`;
   }
 
   function tiebreak(state) {

@@ -189,7 +189,7 @@
   }
   function teamBtn(action, i) {
     const t = state.teams[i];
-    return `<button class="btn team" style="--team:${t.color}" data-action="${action}" data-team="${i}">${esc(t.name)}</button>`;
+    return `<button class="btn team" style="--team:${esc(t.color)}" data-action="${action}" data-team="${i}">${esc(t.name)}</button>`;
   }
   function timerBtns() {
     const paused = state.timer && state.timer.remaining !== null;
@@ -239,7 +239,7 @@
   function tools() {
     const s = state;
     const adjust = s.teams.map((t, i) =>
-      `<div class="adj-row" style="--team:${t.color}"><span>${esc(t.name)}: ${t.score}</span>` +
+      `<div class="adj-row" style="--team:${esc(t.color)}"><span>${esc(t.name)}: ${t.score}</span>` +
       `<button data-action="adjust" data-team="${i}" data-delta="-1">−1</button><button data-action="adjust" data-team="${i}" data-delta="1">+1</button></div>`).join('');
     const ended = s.phase === 'over' || s.phase === 'tiebreak';
     return `<div class="tools">${adjust}
