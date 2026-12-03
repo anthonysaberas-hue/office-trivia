@@ -244,6 +244,11 @@
         s.lastRound = true;
         return s;
 
+      case 'END_NOW':
+        // Host ends the game immediately. Any unbanked pot is lost; a tie for first still plays a tiebreaker.
+        if (s.phase === 'over' || s.phase === 'tiebreak') return state;
+        return finish(s, env);
+
       case 'ADJUST': {
         const team = s.teams[action.team];
         if (!team || s.phase === 'over') return state;

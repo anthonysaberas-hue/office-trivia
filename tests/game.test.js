@@ -254,3 +254,39 @@ test('reduce never changes the state it is given (Undo depends on this)', () => 
     pick('1-Easy'), 'CORRECT', 'BANK', 'LAST_ROUND', pick('1-Medium'), 'WRONG', 'NO_STEAL', 'NEXT'];
   for (const a of script) { deepFreeze(s); s = play(s, a); }
 });
+
+test('END_NOW mid-turn ends the game and loses the unbanked pot', () => {
+  let s = newGame(['Red', 'Blue']);
+  s = play(s, pick('0-Easy'), 'CORRECT', 'BANK'); // Red banks 1, Blue's turn
+  s = play(s, pick('0-Hard'), 'CORRECT'); // Blue has a pot of 3 in the decide phase
+  assert.equal(s.phase, 'decide');
+  assert.equal(s.pot, 3);
+  s = play(s, 'END_NOW');
+  assert.equal(s.phase, 'over');
+  assert.equal(s.winner, 0);
+  assert.equal(s.pot, 0);
+  assert.deepEqual(s.teams.map((t) => t.score), [1, 0]);
+});
+
+test('END_NOW with a tie for first goes to the tiebreaker, and the pot is still lost', () => {
+  let s = newGame(['Red', 'Blue']);
+  s = play(s, pick('0-Medium'), 'CORRECT');
+  assert.equal(s.pot, 2);
+  s = play(s, 'END_NOW');
+  assert.equal(s.phase, 'tiebreak');
+  assert.deepEqual(s.tiebreak.teams, [0, 1]);
+  assert.equal(s.pot, 0);
+  assert.deepEqual(s.teams.map((t) => t.score), [0, 0]);
+});
+
+test('END_NOW works from the board, the question and the steal, but not once over or in the tiebreaker', () => {
+  const base = newGame(['Red', 'Blue']);
+  assert.equal(play(base, 'END_NOW').phase, 'tiebreak');
+  assert.equal(play(base, pick('0-Easy'), 'END_NOW').phase, 'tiebreak');
+  assert.equal(play(base, pick('0-Easy'), 'WRONG', 'END_NOW').phase, 'tiebreak');
+  const tb = play(base, 'END_NOW');
+  assert.equal(G.reduce(tb, { type: 'END_NOW' }, env()), tb);
+  const over = play(newGame(['Red', 'Blue']), pick('0-Easy'), 'CORRECT', 'BANK', 'END_NOW');
+  assert.equal(over.phase, 'over');
+  assert.equal(G.reduce(over, { type: 'END_NOW' }, env()), over);
+});

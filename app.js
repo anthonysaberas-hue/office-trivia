@@ -232,6 +232,7 @@
       ${btn('open-display', 'Open display')}
       ${btn('toggle-hide', hideAnswers ? 'Show answers' : 'Hide answers')}
       ${btn('toggle-mute', muted ? 'Unmute' : 'Mute')}
+      ${btn('end-now', 'End game now', 'danger', ended ? 'disabled' : '')}
       ${btn('new-game', 'New game', 'danger')}</div>`;
   }
 
@@ -263,6 +264,9 @@
       case 'adjust': return dispatch({ type: 'ADJUST', team, delta: Number(el.dataset.delta) });
       case 'last-round':
         if (confirm('Start the last round? Play continues until every team has had the same number of turns.')) dispatch({ type: 'LAST_ROUND' });
+        return;
+      case 'end-now':
+        if (confirm('End the game now? Any unbanked pot is lost.')) dispatch({ type: 'END_NOW' });
         return;
       case 'undo': return undo();
       case 'open-display': return openDisplay();
