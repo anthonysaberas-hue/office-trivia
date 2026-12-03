@@ -1320,7 +1320,8 @@ git commit -m "feat: projector stage rendering and styles" -m "Co-Authored-By: C
     reader.onload = () => {
       try {
         const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        // blankrows keeps fully empty rows so "Row N" in warnings matches the Excel row number.
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', blankrows: true });
         setup.bank = Q.parseRows(rows);
         setup.fileName = file.name;
         setup.error = Object.keys(setup.bank.questions).length ? '' :
