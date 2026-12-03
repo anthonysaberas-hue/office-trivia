@@ -20,9 +20,24 @@
   const env = () => ({ now: Date.now(), rng: Math.random });
 
   // ---------- state, Undo, autosave ----------
+  function showSaveBanner() {
+    let el = document.getElementById('save-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'save-banner';
+      el.setAttribute('role', 'alert');
+      el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#c62828;color:#fff;padding:6px 12px;font:600 14px sans-serif;text-align:center';
+      el.textContent = 'Autosave failed: the browser storage is full. Undo history was trimmed.';
+      document.body.appendChild(el);
+    }
+  }
   function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state, history, hideAnswers, muted })); }
+    const write = () => localStorage.setItem(SAVE_KEY, JSON.stringify({ state, history, hideAnswers, muted }));
+    try { write(); return; }
     catch (e) { console.warn('Autosave failed', e); }
+    showSaveBanner(); // stays visible until the page is reloaded
+    history = history.slice(-10);
+    try { write(); } catch (e) { console.warn('Autosave failed again after trimming Undo history', e); }
   }
   function loadSave() {
     try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; }
