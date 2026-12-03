@@ -78,7 +78,12 @@
     if (names.length < 2) setup.error = 'Enter at least 2 team names.';
     else if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) setup.error = 'Team names must be different.';
     else if (!setup.bank) setup.error = 'Load the questions file first.';
-    else { setup.error = ''; return startGame(names, setup.bank); }
+    else {
+      const saved = loadSave();
+      if (saved && saved.state && saved.state.phase !== 'over' && !confirm('Starting a new game will replace the saved game. Continue?')) return;
+      setup.error = '';
+      return startGame(names, setup.bank);
+    }
     render();
   }
 
@@ -267,6 +272,7 @@
       case 'start': return onStart();
       case 'resume': return resume();
       case 'discard-save':
+        if (!confirm('Delete the saved game? This cannot be undone.')) return;
         try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* ignore */ }
         return render();
     }
