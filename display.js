@@ -11,7 +11,7 @@
   }
 
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'state') { state = e.data.state; render(); }
+    if (e.source === window.opener && e.data && e.data.type === 'state') { state = e.data.state; render(); }
   });
   setInterval(() => V.updateTimers(document, state, Date.now()), 200);
 
@@ -21,5 +21,10 @@
   });
 
   render();
-  if (window.opener) window.opener.postMessage({ type: 'display-ready' }, '*');
+  // Re-announce every 2 seconds so a reloaded host window can find us again.
+  function announce() {
+    if (window.opener && !window.opener.closed) window.opener.postMessage({ type: 'display-ready' }, '*');
+  }
+  announce();
+  setInterval(announce, 2000);
 })();

@@ -90,7 +90,10 @@
     if (displayWin && !displayWin.closed) displayWin.postMessage({ type: 'state', state }, '*');
   }
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'display-ready') { displayWin = e.source; sendToDisplay(); }
+    if (e.source && e.data && e.data.type === 'display-ready') {
+      displayWin = e.source;
+      e.source.postMessage({ type: 'state', state }, '*'); // reply only to the window that asked
+    }
   });
 
   // ---------- sound ----------
