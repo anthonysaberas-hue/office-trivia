@@ -262,6 +262,8 @@
         if (!s.timer) return state;
         if (s.timer.remaining === null) {
           s.timer.remaining = timerRemaining(s.timer, now);
+        } else if (s.timer.remaining <= 0) {
+          return state; // stays paused at 0; nothing to re-arm
         } else {
           s.timer.endsAt = now + s.timer.remaining * 1000;
           s.timer.remaining = null;

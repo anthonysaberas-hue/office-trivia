@@ -60,7 +60,8 @@
     history = saved.history || [];
     hideAnswers = !!saved.hideAnswers;
     muted = !!saved.muted;
-    beepedFor = state.timer ? state.timer.endsAt : null;
+    // Don't beep for a timer that had already run out before the reload.
+    beepedFor = state.timer && state.timer.remaining === null && Date.now() >= state.timer.endsAt ? state.timer.endsAt : null;
     changed();
   }
 

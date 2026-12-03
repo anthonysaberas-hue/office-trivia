@@ -290,3 +290,12 @@ test('END_NOW works from the board, the question and the steal, but not once ove
   assert.equal(over.phase, 'over');
   assert.equal(G.reduce(over, { type: 'END_NOW' }, env()), over);
 });
+
+test('resuming a paused timer that is at 0 leaves it paused at 0', () => {
+  let s = G.reduce(newGame(), pick('0-Easy'), env(1000));
+  s = G.reduce(s, { type: 'TIMER_TOGGLE' }, env(40000)); // already past 31000, so pausing records 0
+  assert.equal(s.timer.remaining, 0);
+  const resumed = G.reduce(s, { type: 'TIMER_TOGGLE' }, env(50000));
+  assert.equal(resumed.timer.remaining, 0);
+  assert.equal(G.timerRemaining(resumed.timer, 99000), 0);
+});
