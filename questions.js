@@ -8,12 +8,27 @@
   const SURPRISE_POINTS = 5;
   const MAX_CATEGORIES = 16;
 
-  // Reads a column by header name, ignoring case and surrounding spaces.
+  // Header names compare ignoring case and all whitespace ("Host note" == "HostNote").
+  function headerKey(name) {
+    return String(name).replace(/\s+/g, '').toLowerCase();
+  }
+
+  // Reads a column by header name, ignoring case and whitespace.
   function cell(row, name) {
     for (const key of Object.keys(row)) {
-      if (String(key).trim().toLowerCase() === name) return String(row[key] == null ? '' : row[key]).trim();
+      if (headerKey(key) === name) return String(row[key] == null ? '' : row[key]).trim();
     }
     return '';
+  }
+
+  // Display form: inner whitespace collapsed, trimmed.
+  function tidy(s) {
+    return String(s).replace(/\s+/g, ' ').trim();
+  }
+
+  // Matching key for categories: whitespace collapsed, case ignored.
+  function categoryKey(s) {
+    return tidy(s).toLowerCase();
   }
 
   function matchLevel(raw) {
@@ -23,6 +38,7 @@
   // rows: objects keyed by header (SheetJS sheet_to_json). Row 1 of the sheet is the header.
   function parseRows(rows) {
     const categories = [];
+    const categoryIndex = new Map(); // categoryKey -> index in categories
     const questions = {};
     const tiles = {};
     const warnings = [];
@@ -32,9 +48,9 @@
       const line = i + 2;
       const question = cell(row, 'question');
       if (!question) return;
-      const category = cell(row, 'category');
+      const category = tidy(cell(row, 'category'));
       const answer = cell(row, 'answer');
-      const note = cell(row, 'host note');
+      const note = cell(row, 'hostnote');
       const rawLevel = cell(row, 'level');
 
       const missing = [!category && 'Category', !answer && 'Answer'].filter(Boolean);
@@ -43,34 +59,37 @@
         return;
       }
 
-      const surprise = category.toLowerCase() === 'surprise';
+      const key = categoryKey(category);
+      const surprise = key === 'surprise';
       let level = matchLevel(rawLevel);
       let id;
+      let name;
       if (surprise) {
         if (rawLevel && level !== 'Hard') warnings.push(`Row ${line}: a Surprise question with Level "${rawLevel}" counts as Hard.`);
         level = 'Hard';
         id = SURPRISE_ID;
+        name = 'Surprise';
       } else {
         if (!level) {
           warnings.push(`Row ${line}: Level "${rawLevel}" is not Easy, Medium or Hard, so the row was skipped.`);
           return;
         }
-        let ci = categories.indexOf(category);
-        if (ci === -1) {
+        if (!categoryIndex.has(key)) {
           if (categories.length >= MAX_CATEGORIES) {
-            if (!skippedCategories.has(category)) {
-              skippedCategories.add(category);
+            if (!skippedCategories.has(key)) {
+              skippedCategories.add(key);
               warnings.push(`Category "${category}" is past the first 16, so it was skipped.`);
             }
             return;
           }
           categories.push(category);
-          ci = categories.length - 1;
+          categoryIndex.set(key, categories.length - 1);
         }
+        const ci = categoryIndex.get(key);
+        name = categories[ci];
         id = ci + '-' + level;
       }
 
-      const name = surprise ? 'Surprise' : category;
       if (!tiles[id]) tiles[id] = { id, category: name, level, points: surprise ? SURPRISE_POINTS : POINTS[level], questions: [] };
       const qid = 'r' + line;
       questions[qid] = { id: qid, category: name, level, question, answer, note };

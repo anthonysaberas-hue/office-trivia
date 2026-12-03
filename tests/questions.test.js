@@ -48,3 +48,25 @@ test('keeps only the first 16 categories and accepts loose header names', () => 
   assert.equal(b.categories.length, 16);
   assert.deepEqual(b.warnings, ['Category "C17" is past the first 16, so it was skipped.']);
 });
+
+test('categories match case-insensitively and whitespace-insensitively, keeping the first spelling', () => {
+  const b = Q.parseRows([
+    { Category: 'History', Level: 'Easy', Question: 'H1?', Answer: 'a' },
+    { Category: 'history ', Level: 'Easy', Question: 'H2?', Answer: 'b' },
+    { Category: 'HISTORY', Level: 'Easy', Question: 'H3?', Answer: 'c' },
+  ]);
+  assert.deepEqual(b.categories, ['History']);
+  assert.equal(Object.keys(b.tiles).length, 1);
+  assert.equal(b.tiles['0-Easy'].category, 'History');
+  assert.equal(b.tiles['0-Easy'].questions.length, 3);
+  assert.equal(b.questions[b.tiles['0-Easy'].questions[1]].category, 'History');
+  assert.deepEqual(b.warnings, []);
+});
+
+test('headers match ignoring case and all whitespace, including Host note', () => {
+  const b = Q.parseRows([
+    { 'CATEGORY': 'Geo', 'level': 'Easy', ' Question ': 'Q?', 'Answer': 'A', 'HostNote': 'CHECK: x' },
+  ]);
+  const qid = b.tiles['0-Easy'].questions[0];
+  assert.equal(b.questions[qid].note, 'CHECK: x');
+});
