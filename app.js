@@ -245,6 +245,7 @@
   const WITH_TEAM = { 'steal-select': 'STEAL_SELECT', 'tb-select': 'TB_SELECT', 'tb-win': 'TB_WIN' };
 
   document.addEventListener('click', (e) => {
+    if (e.detail > 1) return; // ignore the 2nd click of a double-click
     const tile = e.target.closest('[data-tile]');
     if (tile && state) return dispatch({ type: 'PICK', tileId: tile.dataset.tile });
     const el = e.target.closest('[data-action]');
