@@ -56,5 +56,6 @@ test('questions.xlsx loads cleanly into the game', { skip: !fs.existsSync(xlsxPa
   const bank = Q.parseRows(rows);
   assert.deepEqual(bank.categories, BOARD);
   assert.equal(bank.tiles.surprise.questions.length, 6);
-  assert.deepEqual(bank.warnings.filter((w) => !w.includes('CHECK:')), []);
+  // Our Office is blank on purpose, so the board has 15 categories and that warning is expected.
+  assert.deepEqual(bank.warnings.filter((w) => !w.includes('CHECK:') && !w.startsWith('Only 15 categories')), []);
 });

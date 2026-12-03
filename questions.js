@@ -101,6 +101,12 @@
       const n = t.questions.length;
       if (t.id !== SURPRISE_ID && n !== 3) warnings.push(`${t.category} / ${t.level} has ${n} question${n === 1 ? '' : 's'} (3 expected).`);
     }
+    categories.forEach((cat, ci) => {
+      for (const l of LEVELS) if (!tiles[ci + '-' + l]) warnings.push(`${cat} has no ${l} questions.`);
+    });
+    const surpriseCount = tiles[SURPRISE_ID] ? tiles[SURPRISE_ID].questions.length : 0;
+    if (surpriseCount > 0 && surpriseCount !== 6) warnings.push(`Surprise has ${surpriseCount} questions (6 expected).`);
+    if (categories.length < MAX_CATEGORIES) warnings.push(`Only ${categories.length} categories have questions; the board will have empty slots.`);
     return { categories, questions, tiles, warnings };
   }
 

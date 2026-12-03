@@ -18,7 +18,7 @@ test('builds categories in sheet order and tiles with points', () => {
   assert.equal(b.questions[b.tiles['0-Easy'].questions[0]].question, 'Geo Easy 1?');
   assert.equal(b.tiles.surprise.points, 5);
   assert.equal(b.tiles.surprise.questions.length, 6);
-  assert.deepEqual(b.warnings, []);
+  assert.deepEqual(b.warnings, ['Only 2 categories have questions; the board will have empty slots.']);
 });
 
 test('ignores rows with no question and warns about problems', () => {
@@ -37,6 +37,10 @@ test('ignores rows with no question and warns about problems', () => {
     'Row 6: a Surprise question with Level "Easy" counts as Hard.',
     'Row 6: CHECK: year',
     'Geo / Easy has 1 question (3 expected).',
+    'Geo has no Medium questions.',
+    'Geo has no Hard questions.',
+    'Surprise has 1 questions (6 expected).',
+    'Only 1 categories have questions; the board will have empty slots.',
   ]);
 });
 
@@ -60,7 +64,11 @@ test('categories match case-insensitively and whitespace-insensitively, keeping 
   assert.equal(b.tiles['0-Easy'].category, 'History');
   assert.equal(b.tiles['0-Easy'].questions.length, 3);
   assert.equal(b.questions[b.tiles['0-Easy'].questions[1]].category, 'History');
-  assert.deepEqual(b.warnings, []);
+  assert.deepEqual(b.warnings, [
+    'History has no Medium questions.',
+    'History has no Hard questions.',
+    'Only 1 categories have questions; the board will have empty slots.',
+  ]);
 });
 
 test('headers match ignoring case and all whitespace, including Host note', () => {
@@ -69,4 +77,29 @@ test('headers match ignoring case and all whitespace, including Host note', () =
   ]);
   const qid = b.tiles['0-Easy'].questions[0];
   assert.equal(b.questions[qid].note, 'CHECK: x');
+});
+
+// Sixteen full categories, so only the warning under test can appear.
+const sixteen = () => Array.from({ length: 16 }, (_, i) => `C${i + 1}`);
+
+test('warns about each missing level in a kept category', () => {
+  const r = rows({ categories: sixteen() }).filter((x) => !(x.Category === 'C3' && x.Level === 'Medium') && !(x.Category === 'C5' && x.Level === 'Hard'));
+  const b = Q.parseRows(r);
+  assert.ok(b.warnings.includes('C3 has no Medium questions.'));
+  assert.ok(b.warnings.includes('C5 has no Hard questions.'));
+  assert.equal(b.warnings.filter((w) => w.includes('has no')).length, 2);
+});
+
+test('warns when Surprise does not have exactly 6 questions, but not when there are none', () => {
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen(), surprise: 5 })).warnings, ['Surprise has 5 questions (6 expected).']);
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen(), surprise: 7 })).warnings, ['Surprise has 7 questions (6 expected).']);
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen(), surprise: 1 })).warnings, ['Surprise has 1 questions (6 expected).']);
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen(), surprise: 0 })).warnings, []);
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen(), surprise: 6 })).warnings, []);
+});
+
+test('warns when fewer than 16 categories have questions', () => {
+  const b = Q.parseRows(rows({ categories: sixteen().slice(0, 15) }));
+  assert.deepEqual(b.warnings, ['Only 15 categories have questions; the board will have empty slots.']);
+  assert.deepEqual(Q.parseRows(rows({ categories: sixteen() })).warnings, []);
 });
