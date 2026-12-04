@@ -8,7 +8,9 @@
   function render() {
     stage.innerHTML = state ? V.renderStage(state) : V.renderTitle();
     V.updateTimers(document, state, Date.now());
+    V.fitText(document);
   }
+  window.addEventListener('resize', () => V.fitText(document));
 
   window.addEventListener('message', (e) => {
     if (e.source === window.opener && e.data && e.data.type === 'state') { state = e.data.state; render(); }

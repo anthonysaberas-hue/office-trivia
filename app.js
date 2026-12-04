@@ -256,7 +256,9 @@
     app.innerHTML = `<div class="host-layout"><div class="stage-wrap"><div class="stage" id="stage">${V.renderStage(state)}</div></div>` +
       `<aside class="panel">${answerBox()}<div class="controls">${controls()}</div>${tools()}</aside></div>`;
     V.updateTimers(document, state, Date.now());
+    V.fitText(document);
   }
+  window.addEventListener('resize', () => { if (state) V.fitText(document); });
 
   // ---------- events ----------
   const SIMPLE = {

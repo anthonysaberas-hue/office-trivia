@@ -142,5 +142,19 @@
     el.classList.toggle('paused', state.timer.remaining !== null);
   }
 
-  root.TriviaView = { renderStage, renderTitle, updateTimers, esc };
+  // Shrinks the question text until the stage body fits, so long questions never spill over the scoreboard.
+  // Call after every render and on window resize.
+  function fitText(doc) {
+    const body = doc.querySelector('.stage .body');
+    const q = body && body.querySelector('.q-text');
+    if (!q) return;
+    q.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(q).fontSize);
+    for (let i = 0; i < 40 && size > 12 && body.scrollHeight > body.clientHeight + 1; i++) {
+      size *= 0.92;
+      q.style.fontSize = size + 'px';
+    }
+  }
+
+  root.TriviaView = { renderStage, renderTitle, updateTimers, fitText, esc };
 })(window);
