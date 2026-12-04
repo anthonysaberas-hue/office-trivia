@@ -51,11 +51,15 @@ test('questions.xlsx loads cleanly into the game', { skip: !fs.existsSync(xlsxPa
   const XLSX = require('../vendor/xlsx.full.min.js');
   const Q = require('../questions.js');
   const wb = XLSX.read(fs.readFileSync(xlsxPath), { type: 'buffer' });
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-  assert.equal(rows.length, 150);
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', blankrows: true });
+  // 15 categories x 3 levels x 5, plus 15 Our Office rows (filled or blank), plus 6 Surprise.
+  assert.equal(rows.length, 246);
   const bank = Q.parseRows(rows);
-  assert.deepEqual(bank.categories, BOARD);
+  // Our Office (16th) only appears once the organisers have filled some of it in.
+  assert.deepEqual(bank.categories.slice(0, 15), BOARD);
+  BOARD.forEach((c, i) => LEVELS.forEach((l) => assert.equal(bank.tiles[`${i}-${l}`].questions.length, 5, `${c} / ${l}`)));
   assert.equal(bank.tiles.surprise.questions.length, 6);
-  // Our Office is blank on purpose, so the board has 15 categories and that warning is expected.
-  assert.deepEqual(bank.warnings.filter((w) => !w.includes('CHECK:') && !w.startsWith('Only 15 categories')), []);
+  // Allowed: CHECK: notes, and reminders about an empty or partly filled Our Office.
+  const allowed = (w) => w.includes('CHECK:') || w.startsWith('Only 15 categories') || w.startsWith('Our Office');
+  assert.deepEqual(bank.warnings.filter((w) => !allowed(w)), []);
 });
