@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Q = require('../questions.js');
 
-function rows({ categories = ['Geo', 'Hist'], perTile = 3, surprise = 6 } = {}) {
+function rows({ categories = ['Geo', 'Hist'], perTile = 5, surprise = 6 } = {}) {
   const out = [];
   for (const c of categories) for (const l of ['Easy', 'Medium', 'Hard']) for (let i = 1; i <= perTile; i++)
     out.push({ Category: c, Level: l, Question: `${c} ${l} ${i}?`, Answer: `${c}-${l}-${i}`, 'Host note': '' });
@@ -14,7 +14,7 @@ test('builds categories in sheet order and tiles with points', () => {
   const b = Q.parseRows(rows());
   assert.deepEqual(b.categories, ['Geo', 'Hist']);
   assert.equal(b.tiles['1-Medium'].points, 2);
-  assert.equal(b.tiles['0-Hard'].questions.length, 3);
+  assert.equal(b.tiles['0-Hard'].questions.length, 5);
   assert.equal(b.questions[b.tiles['0-Easy'].questions[0]].question, 'Geo Easy 1?');
   assert.equal(b.tiles.surprise.points, 5);
   assert.equal(b.tiles.surprise.questions.length, 6);
@@ -36,7 +36,7 @@ test('ignores rows with no question and warns about problems', () => {
     'Row 5: missing Answer, so the row was skipped.',
     'Row 6: a Surprise question with Level "Easy" counts as Hard.',
     'Row 6: CHECK: year',
-    'Geo / Easy has 1 question (3 expected).',
+    'Geo / Easy has 1 question (5 expected).',
     'Geo has no Medium questions.',
     'Geo has no Hard questions.',
     'Surprise has 1 questions (6 expected).',
@@ -46,7 +46,7 @@ test('ignores rows with no question and warns about problems', () => {
 
 test('keeps only the first 16 categories and accepts loose header names', () => {
   const many = [];
-  for (let i = 1; i <= 17; i++) for (const l of ['Easy', 'Medium', 'Hard']) for (let k = 0; k < 3; k++)
+  for (let i = 1; i <= 17; i++) for (const l of ['Easy', 'Medium', 'Hard']) for (let k = 0; k < 5; k++)
     many.push({ ' category ': `C${i}`, LEVEL: l, Question: `C${i} ${l} ${k}?`, Answer: 'x' });
   const b = Q.parseRows(many);
   assert.equal(b.categories.length, 16);
@@ -65,6 +65,7 @@ test('categories match case-insensitively and whitespace-insensitively, keeping 
   assert.equal(b.tiles['0-Easy'].questions.length, 3);
   assert.equal(b.questions[b.tiles['0-Easy'].questions[1]].category, 'History');
   assert.deepEqual(b.warnings, [
+    'History / Easy has 3 questions (5 expected).',
     'History has no Medium questions.',
     'History has no Hard questions.',
     'Only 1 categories have questions; the board will have empty slots.',

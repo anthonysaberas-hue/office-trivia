@@ -7,6 +7,7 @@
   const SURPRISE_ID = 'surprise';
   const SURPRISE_POINTS = 5;
   const MAX_CATEGORIES = 16;
+  const QUESTIONS_PER_TILE = 5;
 
   // Header names compare ignoring case and all whitespace ("Host note" == "HostNote").
   function headerKey(name) {
@@ -99,7 +100,7 @@
 
     for (const t of Object.values(tiles)) {
       const n = t.questions.length;
-      if (t.id !== SURPRISE_ID && n !== 3) warnings.push(`${t.category} / ${t.level} has ${n} question${n === 1 ? '' : 's'} (3 expected).`);
+      if (t.id !== SURPRISE_ID && n !== QUESTIONS_PER_TILE) warnings.push(`${t.category} / ${t.level} has ${n} question${n === 1 ? '' : 's'} (${QUESTIONS_PER_TILE} expected).`);
     }
     categories.forEach((cat, ci) => {
       for (const l of LEVELS) if (!tiles[ci + '-' + l]) warnings.push(`${cat} has no ${l} questions.`);
