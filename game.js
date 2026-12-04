@@ -8,6 +8,7 @@
   const SURPRISE_ID = 'surprise';
   const SURPRISE_POINTS = 5;
   const TURN_CAP = 5;
+  const RANDOM_MULTIPLIER = 2;
   const QUESTION_SECONDS = 30;
   const STEAL_SECONDS = 5;
   const TEAM_COLORS = ['#ff6b4a', '#2ec4b6', '#ffd23f', '#9b5de5'];
@@ -84,10 +85,19 @@
     return s;
   }
 
+  // Tiles the Random button can land on: any regular tile with questions left.
+  function randomCandidates(state) {
+    return Object.values(state.tiles).filter((t) => t.id !== SURPRISE_ID && t.used < t.questions.length);
+  }
+
+  function canRandom(state) {
+    return state.phase === 'board' && !state.randomUsed && randomCandidates(state).length > 0;
+  }
+
   function endTurn(s, env) {
     s.turnsTaken[s.active] += 1;
     s.pot = 0; s.correctThisTurn = 0; s.current = null; s.revealed = false;
-    s.outcome = null; s.steal = null; s.timer = null;
+    s.outcome = null; s.steal = null; s.timer = null; s.randomUsed = false;
     const next = (s.active + 1) % s.teams.length;
     if (questionsLeft(s) === 0 || (s.lastRound && next === s.firstTeam)) return finish(s, env);
     s.active = next;
@@ -116,6 +126,7 @@
       turnsTaken: teamNames.map(() => 0),
       pot: 0,
       correctThisTurn: 0,
+      randomUsed: false,
       current: null,
       revealed: false,
       outcome: null,
@@ -137,11 +148,22 @@
         s.phase = 'board';
         return s;
 
-      case 'PICK': {
+      case 'PICK':
+      case 'PICK_RANDOM': {
         if (s.phase !== 'board') return state;
-        const tile = s.tiles[action.tileId];
-        if (!tile || tile.used >= tile.questions.length) return state;
-        s.current = { qid: tile.questions[tile.used], tileId: tile.id, points: tile.points };
+        const random = action.type === 'PICK_RANDOM';
+        let tile;
+        if (random) {
+          // Once per turn: a random open regular tile (never Surprise) for double points.
+          const open = randomCandidates(s);
+          if (s.randomUsed || !open.length) return state;
+          tile = open[Math.floor(env.rng() * open.length)];
+          s.randomUsed = true;
+        } else {
+          tile = s.tiles[action.tileId];
+          if (!tile || tile.used >= tile.questions.length) return state;
+        }
+        s.current = { qid: tile.questions[tile.used], tileId: tile.id, points: random ? tile.points * RANDOM_MULTIPLIER : tile.points, random };
         tile.used += 1;
         s.revealed = false;
         s.outcome = null;
@@ -331,8 +353,8 @@
   }
 
   const api = {
-    POINTS, LEVELS, SURPRISE_ID, SURPRISE_POINTS, TURN_CAP, QUESTION_SECONDS, STEAL_SECONDS,
-    tileId, createGame, reduce, timerRemaining, questionsLeft, eligibleStealers, awards,
+    POINTS, LEVELS, SURPRISE_ID, SURPRISE_POINTS, TURN_CAP, QUESTION_SECONDS, STEAL_SECONDS, RANDOM_MULTIPLIER,
+    tileId, createGame, reduce, timerRemaining, questionsLeft, eligibleStealers, awards, canRandom,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TriviaGame = api;
 })(typeof window !== 'undefined' ? window : globalThis);

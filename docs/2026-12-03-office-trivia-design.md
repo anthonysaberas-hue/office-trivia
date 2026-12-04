@@ -32,6 +32,7 @@ A team trivia game for a 90–120 minute office event. Teams push their luck: th
 - A question counts as used once it is shown, whatever the outcome. Questions never repeat.
 - A tile greys out when all its questions are used.
 - **Surprise tile:** a 17th tile holding 6 questions, all Hard and each worth **5 pts**. They cover random topics and the topic isn't shown until the question is revealed. The questions come up in random order. Otherwise a Surprise question follows every normal rule: it adds to the pot, counts toward the turn cap, and a miss makes a steal worth the pot + 5.
+- **Random (added 2026-12-04):** a **🎲 Random** bar beside Surprise. Instead of picking a tile, the active team may roll Random **once per turn**. The app picks a random open tile from the regular categories (never Surprise), and that question is worth **double** its points (Easy 2, Medium 4, Hard 6). Otherwise it follows every normal rule: it adds to the pot, counts toward the turn cap, and a miss makes a steal worth the pot + the doubled value.
 
 ### 3.2 Turn order
 - The app randomly picks the first team. After that, teams play in a fixed rotation.

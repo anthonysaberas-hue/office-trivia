@@ -270,6 +270,7 @@
     if (e.detail > 1) return; // ignore the 2nd click of a double-click
     const tile = e.target.closest('[data-tile]');
     if (tile && state) return dispatch({ type: 'PICK', tileId: tile.dataset.tile });
+    if (e.target.closest('[data-random]') && state) return dispatch({ type: 'PICK_RANDOM' });
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const a = el.dataset.action;

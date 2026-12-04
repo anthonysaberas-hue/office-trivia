@@ -22,6 +22,7 @@
 | Moment | What you click |
 |---|---|
 | Team names a tile | Click the tile on the board in your window |
+| Team says "Random" | Click **🎲 Random** under the board. The app picks an open category and level, worth double points. Once per turn. |
 | They answer | **Correct** or **Wrong** (you call it when the timer runs out) |
 | After a correct answer | **Bank** or **Risk it**, as the team decides |
 | Steal | Click the team that buzzed first, then **Correct** or **Wrong**. After a wrong answer, pick the next team that buzzed, or **No steal** |

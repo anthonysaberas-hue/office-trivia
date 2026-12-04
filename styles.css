@@ -39,6 +39,11 @@ button:disabled { cursor: default; opacity: .4; }
 .tile.surprise { width: 100%; flex-direction: row; gap: 2cqw; padding: .8cqw; font-size: 2cqw; color: #fff;
   background: linear-gradient(90deg, var(--surprise), #ec4899); }
 .tile.surprise.empty { background: var(--surface-2); color: var(--muted); }
+.specials { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: .8cqw; }
+.tile.random { width: 100%; flex-direction: row; gap: 1.2cqw; padding: .8cqw; font-size: 2cqw; color: #fff;
+  background: linear-gradient(90deg, #0ea5e9, #14b8a6); }
+.tile.random.empty { background: var(--surface-2); color: var(--muted); }
+body.display .tile.random { pointer-events: none; }
 .tile:not(:disabled):hover { filter: brightness(1.15); }
 .q-head { font-size: 2cqw; color: var(--muted); text-transform: uppercase; letter-spacing: .15cqw; }
 .q-head strong { color: var(--gold); }

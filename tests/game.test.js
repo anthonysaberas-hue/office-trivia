@@ -299,3 +299,48 @@ test('resuming a paused timer that is at 0 leaves it paused at 0', () => {
   assert.equal(resumed.timer.remaining, 0);
   assert.equal(G.timerRemaining(resumed.timer, 99000), 0);
 });
+
+// ---------- Random: a random open tile for double points, once per turn ----------
+const rnd = { type: 'PICK_RANDOM' };
+
+test('Random picks an open regular tile at random and doubles its points', () => {
+  const s = G.reduce(newGame(), rnd, { now: 0, rng: () => 0.99 }); // last open regular tile: Hist / Hard
+  assert.equal(s.phase, 'question');
+  assert.equal(s.current.tileId, '1-Hard');
+  assert.equal(s.current.points, 6);
+  assert.equal(s.current.random, true);
+  assert.equal(s.tiles['1-Hard'].used, 1);
+  assert.equal(play(s, 'CORRECT').pot, 6);
+});
+
+test('Random never picks Surprise or an empty tile', () => {
+  let s = newGame(['Red', 'Blue'], { categories: ['Geo'], perTile: 1, surprise: 6 });
+  s = play(s, pick('0-Easy'), 'CORRECT', 'BANK', pick('0-Medium'), 'CORRECT', 'BANK'); // only 0-Hard is left
+  s = G.reduce(s, rnd, { now: 0, rng: () => 0.5 });
+  assert.equal(s.current.tileId, '0-Hard');
+  s = play(s, 'CORRECT', 'RISK');
+  assert.equal(G.reduce(s, rnd, env()), s, 'no regular tiles left, only Surprise');
+});
+
+test('Random can be used once per turn, and again on the next turn', () => {
+  let s = play(newGame(), rnd, 'CORRECT', 'RISK');
+  assert.equal(s.randomUsed, true);
+  assert.equal(G.reduce(s, rnd, env()), s, 'second Random in the same turn is ignored');
+  s = play(s, pick('0-Easy'), 'CORRECT', 'BANK');
+  assert.equal(s.active, 1);
+  assert.equal(s.randomUsed, false);
+  s = play(s, rnd);
+  assert.equal(s.phase, 'question');
+});
+
+test('a missed Random question makes a steal worth the pot plus the doubled value', () => {
+  const s = play(newGame(), pick('0-Easy'), 'CORRECT', 'RISK', { type: 'PICK_RANDOM' }, 'WRONG'); // rng 0 -> 0-Easy again, 1 x 2
+  assert.equal(s.steal.value, 1 + 2);
+});
+
+test('Random counts toward the 5-correct turn cap', () => {
+  const s = play(newGame(), rnd, 'CORRECT', 'RISK', pick('0-Easy'), 'CORRECT', 'RISK', pick('0-Easy'), 'CORRECT', 'RISK',
+    pick('1-Easy'), 'CORRECT', 'RISK', pick('1-Easy'), 'CORRECT');
+  assert.equal(s.phase, 'reveal');
+  assert.equal(s.outcome.kind, 'autobank');
+});

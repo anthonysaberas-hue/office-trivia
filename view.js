@@ -46,15 +46,19 @@
       ? `<button class="tile surprise ${left(s) ? '' : 'empty'}" data-tile="${G.SURPRISE_ID}" ${left(s) ? '' : 'disabled'}>` +
         `★ SURPRISE · ${G.SURPRISE_POINTS} pts <span class="dots">${dots(s)}</span></button>`
       : '';
+    const canRandom = G.canRandom(state);
+    const random = `<button class="tile random ${canRandom ? '' : 'empty'}" data-random ${canRandom ? '' : 'disabled'}>` +
+      `🎲 RANDOM · double points${state.randomUsed ? ' <span class="dots">used this turn</span>' : ''}</button>`;
     const who = state.teams[state.active];
     const streak = state.correctThisTurn ? ` · question ${state.correctThisTurn + 1} of ${G.TURN_CAP}` : '';
     return `<div class="turn" style="--team:${esc(who.color)}">${esc(who.name)}: pick a tile${streak}</div>` +
-      `<div class="grid">${cards}</div>${surprise}`;
+      `<div class="grid">${cards}</div><div class="specials">${random}${surprise}</div>`;
   }
 
-  function questionHead(q, points) {
+  function questionHead(q, points, random) {
     const label = q.category === 'Surprise' ? '★ Surprise!' : `${esc(q.category)} · ${q.level}`;
-    return `<div class="q-head">${label}${points ? ` · <strong>${points} pts</strong>` : ''}</div>` +
+    const pts = points ? ` · <strong>${points} pts${random ? ` (×${G.RANDOM_MULTIPLIER})` : ''}</strong>` : '';
+    return `<div class="q-head">${random ? '🎲 Random! · ' : ''}${label}${pts}</div>` +
       `<div class="q-text">${esc(q.question)}</div>`;
   }
 
@@ -71,6 +75,7 @@
   function rules() {
     return `<div class="rules"><h2>How to play</h2><ul>
       <li>On your turn, pick any tile: <b>Easy 1</b> · <b>Medium 2</b> · <b>Hard 3</b> · <b>★ Surprise 5</b></li>
+      <li>Feeling lucky? Once per turn, hit <b>🎲 Random</b>: a random category and level for <b>double points</b>.</li>
       <li>You have <b>30 seconds</b>. A right answer puts the points in your <b>pot</b>.</li>
       <li>Then <b>bank</b> (the points are safe and your turn ends) or <b>risk</b> (pick another tile).</li>
       <li>A wrong answer loses the pot. Other teams buzz in to <b>steal</b> the pot plus the question's value. They get 5 seconds and no penalty for missing.</li>
@@ -112,15 +117,15 @@
     switch (state.phase) {
       case 'rules': body = rules(); break;
       case 'board': body = board(state); break;
-      case 'question': body = questionHead(q, pts) + TIMER; break;
-      case 'decide': body = questionHead(q, pts) + answer(q) + `<div class="banner good">Correct! Pot is ${state.pot}. Bank it or risk it?</div>`; break;
+      case 'question': body = questionHead(q, pts, state.current.random) + TIMER; break;
+      case 'decide': body = questionHead(q, pts, state.current.random) + answer(q) + `<div class="banner good">Correct! Pot is ${state.pot}. Bank it or risk it?</div>`; break;
       case 'steal': {
         const st = state.steal;
         const who = st.answering !== null ? `${teamTag(state, st.answering)} is answering` : 'Buzz in!';
-        body = questionHead(q, pts) + `<div class="banner steal">Steal for ${st.value}!</div><div class="steal-who">${who}</div>` + (st.answering !== null ? TIMER : '');
+        body = questionHead(q, pts, state.current.random) + `<div class="banner steal">Steal for ${st.value}!</div><div class="steal-who">${who}</div>` + (st.answering !== null ? TIMER : '');
         break;
       }
-      case 'reveal': body = questionHead(q, pts) + answer(q) + `<div class="banner">${outcomeText(state)}</div>`; break;
+      case 'reveal': body = questionHead(q, pts, state.current.random) + answer(q) + `<div class="banner">${outcomeText(state)}</div>`; break;
       case 'tiebreak': body = tiebreak(state); break;
       case 'over': body = over(state); break;
     }
